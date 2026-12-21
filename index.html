@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes fly{0%{transform:translate3d(0,0,0) rotate(-5deg)}50%{transform:translate3d(var(--x),-65vh,0) rotate(5deg)}100%{transform:translate3d(0,-130vh,0) rotate(-5deg)}}
 
 .ct{position:relative;z-index:2;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+  padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));transition:transform .6s cubic-bezier(.2,1,.3,1)}
 .hb{font-family:"Snell Roundhand","Dancing Script","Brush Script MT","Segoe Script",cursive;font-style:italic;
   font-size:clamp(34px,10.5vw,56px);color:#ffd36e;text-shadow:0 0 16px rgba(255,200,90,.55);white-space:nowrap}
 .hb span{display:inline-block;opacity:0}
@@ -136,25 +136,41 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes up{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 #cake{width:min(62vw,250px);margin-top:10px;cursor:pointer;opacity:0;position:relative}
 #bday.on #cake{animation:zin .7s cubic-bezier(.2,1.5,.4,1) 1.6s forwards}
-#cake svg{display:block;width:100%;height:auto;animation:cb 2.4s ease-in-out infinite}
+#cake svg{display:block;width:100%;height:auto}
+.cw{position:relative;animation:cb 2.4s ease-in-out infinite}
 @keyframes cb{50%{transform:translateY(-6px)}}
-.flm{transform-box:fill-box;transform-origin:50% 85%;animation:flk .16s ease-in-out infinite alternate;transition:transform .3s,opacity .3s}
-.flm:nth-of-type(2){animation-duration:.2s}
-.flm:nth-of-type(3){animation-duration:.14s}
+.fx{position:absolute;top:8.8%;width:15%;height:14.4%;transform-origin:50% 78%;transition:transform .3s ease-in,opacity .3s}
+.fx svg{display:block;width:100%;height:100%;transform-origin:50% 78%;animation:flk .16s ease-in-out infinite alternate}
+.fx:nth-of-type(2) svg{animation-duration:.2s}
+.fx:nth-of-type(3) svg{animation-duration:.14s}
 @keyframes flk{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.1) rotate(3deg)}}
-.out .flm{animation:none;transform:scale(0);opacity:0}
-.smk circle{fill:#e6e3f0;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-.out .smk circle{animation:smk 1.5s ease-out forwards}
-.out .smk circle:nth-child(2){animation-delay:.15s}
-.out .smk circle:nth-child(3){animation-delay:.3s}
-@keyframes smk{0%{opacity:.85;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(8px,-46px) scale(3.2)}}
+.out .fx{transform:scale(0);opacity:0}
+.sm{position:absolute;top:17%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#e6e3f0;opacity:0}
+.out .sm{animation:smk 1.5s ease-out forwards}
+.out .sm.b{animation-delay:.2s}
+@keyframes smk{0%{opacity:.85;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(6px,-560%) scale(3)}}
+.stage{position:relative;display:flex;justify-content:center}
+.cw{transition:opacity .45s}
+.stage.ph .cw{opacity:0}
+.stage.ph #cake{pointer-events:none}
+#photos{position:absolute;left:50%;top:50%;--ph:calc(var(--pw,200px) * 1.25 + 40px);width:var(--pw,200px);height:var(--ph);
+  margin-left:calc(var(--pw,200px) / -2);margin-top:calc(var(--ph) / -2);pointer-events:none}
+.stage.ph #photos{pointer-events:auto;cursor:pointer}
+.pol{position:absolute;inset:0;padding:8px 8px 32px;background:#fff;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.45);
+  visibility:hidden;transform:translate3d(0,120vh,0) rotate(var(--r0));transition:transform .8s cubic-bezier(.2,1.1,.3,1);will-change:transform}
+.pol.in{visibility:visible;transform:rotate(var(--r))}
+.pol.away{transform:translate3d(115%,-8%,0) rotate(18deg);transition:transform .35s ease-in}
+.pol img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#e9e4f2}
+.pol b{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:italic 600 15px/1.2 "Snell Roundhand","Dancing Script","Segoe Script",cursive;color:#5a3d6e}
 .tip{margin-top:10px;font-size:15px;font-weight:600;color:#fff;opacity:0}
 #bday.on .tip{animation:up .5s ease-out 2.2s forwards,blink 1.4s ease-in-out 2.7s infinite}
 @keyframes blink{50%{opacity:.35}}
 .tip.gone{display:none}
-.card{display:none;margin-top:16px;width:100%;padding:20px 18px 18px;border-radius:22px;
-  background:rgba(35,16,70,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.4)}
-.card.show{display:block;animation:up .7s cubic-bezier(.2,1.3,.4,1) both}
+.card{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0 auto;width:100%;max-width:520px;max-height:75vh;overflow-y:auto;text-align:center;
+  padding:20px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;
+  background:rgba(35,16,70,.95);border:1px solid rgba(255,255,255,.16);border-bottom:0;box-shadow:0 -10px 30px rgba(0,0,0,.35);
+  visibility:hidden;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,1,.3,1),visibility 0s .6s}
+.card.show{visibility:visible;transform:none;transition:transform .6s cubic-bezier(.2,1,.3,1)}
 .card .ic{font-size:34px}
 .card .ws{font-size:clamp(16px,4.4vw,18px);line-height:1.6;margin-top:6px;color:#fff3f8}
 .inv{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.25);text-align:left}
@@ -198,7 +214,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="hb" id="hb">Happy Birthday</div>
     <h2 class="tt">Chúc Mừng<br>Sinh Nhật</h2>
     <div class="nm" id="nm"></div>
-    <div id="cake" role="button" aria-label="Thổi nến">
+    <div class="stage">
+    <div id="cake" role="button" aria-label="Thổi nến"><div class="cw">
       <svg viewBox="0 0 240 250" aria-hidden="true">
         <defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd977" stop-opacity=".85"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient></defs>
         <ellipse cx="120" cy="234" rx="112" ry="12" fill="#000" opacity=".25"/>
@@ -227,24 +244,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
           <rect x="116" y="66" width="8" height="3"/><rect x="116" y="78" width="8" height="3"/><rect x="116" y="90" width="8" height="3"/>
           <rect x="146" y="66" width="8" height="3"/><rect x="146" y="78" width="8" height="3"/><rect x="146" y="90" width="8" height="3"/></g>
         <g stroke="#4a3a3a" stroke-width="2"><line x1="90" y1="51" x2="90" y2="58"/><line x1="120" y1="51" x2="120" y2="58"/><line x1="150" y1="51" x2="150" y2="58"/></g>
-        <g class="flm"><circle cx="90" cy="40" r="18" fill="url(#gl)"/><path d="M90 22C96 32 98 38 98 44a8 8 0 0 1-16 0C82 38 84 32 90 22Z" fill="#ffae2b"/><path d="M90 32C93 37 94 41 94 45a4 4 0 0 1-8 0C86 41 87 37 90 32Z" fill="#fff3b0"/></g>
-        <g class="flm"><circle cx="120" cy="40" r="18" fill="url(#gl)"/><path d="M120 22C126 32 128 38 128 44a8 8 0 0 1-16 0C112 38 114 32 120 22Z" fill="#ffae2b"/><path d="M120 32C123 37 124 41 124 45a4 4 0 0 1-8 0C116 41 117 37 120 32Z" fill="#fff3b0"/></g>
-        <g class="flm"><circle cx="150" cy="40" r="18" fill="url(#gl)"/><path d="M150 22C156 32 158 38 158 44a8 8 0 0 1-16 0C142 38 144 32 150 22Z" fill="#ffae2b"/><path d="M150 32C153 37 154 41 154 45a4 4 0 0 1-8 0C146 41 147 37 150 32Z" fill="#fff3b0"/></g>
-        <g class="smk"><circle cx="90" cy="46" r="4"/><circle cx="90" cy="46" r="3"/><circle cx="90" cy="46" r="3.5"/></g>
-        <g class="smk"><circle cx="120" cy="46" r="4"/><circle cx="120" cy="46" r="3"/><circle cx="120" cy="46" r="3.5"/></g>
-        <g class="smk"><circle cx="150" cy="46" r="4"/><circle cx="150" cy="46" r="3"/><circle cx="150" cy="46" r="3.5"/></g>
       </svg>
+      <div class="fx" style="left:30%"><svg viewBox="72 22 36 36"><circle cx="90" cy="40" r="18" fill="url(#gl)"/><path d="M90 22C96 32 98 38 98 44a8 8 0 0 1-16 0C82 38 84 32 90 22Z" fill="#ffae2b"/><path d="M90 32C93 37 94 41 94 45a4 4 0 0 1-8 0C86 41 87 37 90 32Z" fill="#fff3b0"/></svg></div>
+      <div class="fx" style="left:42.5%"><svg viewBox="102 22 36 36"><circle cx="120" cy="40" r="18" fill="url(#gl)"/><path d="M120 22C126 32 128 38 128 44a8 8 0 0 1-16 0C112 38 114 32 120 22Z" fill="#ffae2b"/><path d="M120 32C123 37 124 41 124 45a4 4 0 0 1-8 0C116 41 117 37 120 32Z" fill="#fff3b0"/></svg></div>
+      <div class="fx" style="left:55%"><svg viewBox="132 22 36 36"><circle cx="150" cy="40" r="18" fill="url(#gl)"/><path d="M150 22C156 32 158 38 158 44a8 8 0 0 1-16 0C142 38 144 32 150 22Z" fill="#ffae2b"/><path d="M150 32C153 37 154 41 154 45a4 4 0 0 1-8 0C146 41 147 37 150 32Z" fill="#fff3b0"/></svg></div>
+      <i class="sm" style="left:37.5%"></i><i class="sm b" style="left:37.5%"></i><i class="sm" style="left:50%"></i><i class="sm b" style="left:50%"></i><i class="sm" style="left:62.5%"></i><i class="sm b" style="left:62.5%"></i>
+    </div></div>
+    <div id="photos" role="button" aria-label="Xem ảnh tiếp theo"></div>
     </div>
     <p class="tip" id="tip">👆 Chạm vào bánh để thổi nến</p>
-    <div class="card" id="card">
-      <div class="ic">💌</div>
-      <p class="ws" id="wish"></p>
-      <div class="inv" id="inv"></div>
-      <p class="from" id="from"></p>
-      <div class="btns">
-        <button class="btn" id="fw">🎆 Bắn pháo hoa</button>
-        <button class="btn alt" id="rp">↻ Xem lại</button>
-      </div>
+  </div>
+  <div class="card" id="card">
+    <div class="ic">💌</div>
+    <p class="ws" id="wish"></p>
+    <div class="inv" id="inv"></div>
+    <p class="from" id="from"></p>
+    <div class="btns">
+      <button class="btn" id="fw">🎆 Bắn pháo hoa</button>
+      <button class="btn alt" id="rp">↻ Xem lại</button>
     </div>
   </div>
 </section>
@@ -264,14 +281,20 @@ const CONFIG = {
   date:  '',   // ngày tổ chức     (?ngay=)
   time:  '',   // giờ              (?gio=)
   place: '',   // địa điểm         (?diadiem=)
-  note:  ''    // ghi chú thêm     (?ghichu=)
+  note:  '',   // ghi chú thêm     (?ghichu=)
+  // Ảnh hiện ra sau khi thổi nến (tấm cuối nằm trên cùng). Để [] nếu không muốn ảnh.
+  photos: [
+    { src: 'img/ba1.jpg', cap: 'Ba thảnh thơi' },
+    { src: 'img/ba2.jpg', cap: 'Đầu bếp của nhà' },
+    { src: 'img/ba3.jpg', cap: 'Sinh nhật Ba 🎂' }
+  ]
 };
 
 const qs = new URLSearchParams(location.search);
 const P = (k, d) => (qs.get(k) || '').trim() || d;
 const cfg = {
   name: P('ten', CONFIG.name), from: P('tu', CONFIG.from), wish: P('loichuc', CONFIG.wish),
-  date: P('ngay', CONFIG.date), time: P('gio', CONFIG.time), place: P('diadiem', CONFIG.place), note: P('ghichu', CONFIG.note)
+  photos: CONFIG.photos || [], date: P('ngay', CONFIG.date), time: P('gio', CONFIG.time), place: P('diadiem', CONFIG.place), note: P('ghichu', CONFIG.note)
 };
 
 const $ = s => document.querySelector(s);
@@ -724,6 +747,21 @@ function buildBirthday() {
     ch === ' ' ? '<span>&nbsp;</span>' : `<span style="animation-delay:${0.15 + i * 0.05}s">${ch}</span>`).join('');
   if (cfg.name) $('#nm').textContent = 'Gửi ' + cfg.name + ' 💖';
   $('#wish').textContent = cfg.wish;
+  const rots = [-7, 6, -2];
+  cfg.photos.forEach((ph, i) => {
+    const d = document.createElement('div');
+    d.className = 'pol';
+    d.style.setProperty('--r', rots[i % 3] + 'deg');
+    d.style.setProperty('--r0', rots[i % 3] * 4 + 'deg');
+    d.style.zIndex = i + 1;
+    const im = new Image();
+    im.alt = ''; im.decoding = 'async'; im.src = ph.src;
+    if (im.decode) im.decode().catch(() => {});
+    d.appendChild(im);
+    if (ph.cap) { const b = document.createElement('b'); b.textContent = ph.cap; d.appendChild(b); }
+    $('#photos').appendChild(d);
+  });
+  if (cfg.photos.length) $('.card .ic').remove();
   if (cfg.from) $('#from').textContent = '— ' + cfg.from + ' —';
   // thư mời (chỉ hiện nếu có thông tin)
   const rows = [['📅 Ngày', cfg.date], ['⏰ Giờ', cfg.time], ['📍 Địa điểm', cfg.place], ['📝 Ghi chú', cfg.note]].filter(r => r[1]);
@@ -745,7 +783,7 @@ function buildBirthday() {
   }
   // sao
   const sky = $('#sky'); let html = '';
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 28; i++) {
     const s = rand(1, 2.6).toFixed(1);
     html += `<i style="left:${rand(0, 100).toFixed(1)}%;top:${rand(0, 100).toFixed(1)}%;width:${s}px;height:${s}px;animation-delay:${rand(0, 2.6).toFixed(2)}s;opacity:${rand(.4, 1).toFixed(2)}"></i>`;
   }
@@ -790,15 +828,52 @@ $('#cake').addEventListener('click', () => {
   setTimeout(() => {
     sfx.chime();
     const r = $('#cake').getBoundingClientRect();
-    confetti(r.left + r.width / 2, r.top + r.height * 0.2, 140, -Math.PI / 2, 1.9, 950);
-    sparkles(r.left + r.width / 2, r.top + r.height * 0.2, 40, 400);
+    confetti(r.left + r.width / 2, r.top + r.height * 0.2, 100, -Math.PI / 2, 1.9, 950);
+    sparkles(r.left + r.width / 2, r.top + r.height * 0.2, 24, 400);
+  }, 400);
+  const pols = [...document.querySelectorAll('.pol')];
+  let cardAt = 650;
+  if (pols.length) {
+    setTimeout(() => {
+      const st = $('.stage'), ch = $('#cake').getBoundingClientRect().height;
+      const pw = Math.min(250, innerWidth * 0.66, (ch + 20) / 1.25);
+      st.style.setProperty('--pw', pw.toFixed(0) + 'px');
+      st.classList.add('ph');
+      pols.forEach((el, i) => setTimeout(() => { el.classList.add('in'); sfx.tick(); vib(8); }, 150 + i * 380));
+    }, 700);
+    cardAt = 700 + 150 + pols.length * 380 + 350;
+  }
+  setTimeout(() => {
     const card = $('#card');
+    const bottom = (pols.length ? $('#photos') : $('#cake')).getBoundingClientRect().bottom;
+    const lift = Math.min(0, innerHeight - card.offsetHeight - 12 - bottom);
+    $('.ct').style.transform = `translateY(${lift.toFixed(0)}px)`;
     card.classList.add('show');
-    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350);
-  }, 450);
+    if (pols.length > 1) autoT = setInterval(nextPhoto, 3500);
+  }, cardAt);
+});
+// lật ảnh: tấm trên cùng bay ra rồi chui xuống dưới chồng ảnh
+let order = null, autoT = 0, flipping = false;
+function nextPhoto() {
+  if (!order) order = [...document.querySelectorAll('.pol')];
+  if (order.length < 2 || flipping) return;
+  flipping = true;
+  const top = order.pop();
+  top.classList.add('away');
+  setTimeout(() => {
+    order.unshift(top);
+    order.forEach((el, i) => { el.style.zIndex = i + 1; });
+    top.classList.remove('away');
+    flipping = false;
+  }, 360);
+}
+$('#photos').addEventListener('click', () => {
+  if (!blown) return;
+  nextPhoto(); sfx.tick();
+  clearInterval(autoT); autoT = setInterval(nextPhoto, 3500);
 });
 $('#bday').addEventListener('pointerdown', e => {
-  if (!blown || e.target.closest('button,a,#cake')) return;
+  if (!blown || e.target.closest('button,a,#cake,#photos')) return;
   const now = performance.now(); if (now - lastTap < 160) return; lastTap = now;
   confetti(e.clientX, e.clientY, 26, -Math.PI / 2, 2.6, 520);
   sfx.tick();

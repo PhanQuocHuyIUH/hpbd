@@ -23,3 +23,7 @@ https://phanquochuyiuh.github.io/hpbd/?ten=Lan&tu=Huy&ngay=25/12&gio=19h00&diadi
 ```
 Phần "Mời bạn đến chung vui" chỉ hiện khi có `ngay`, `gio`, `diadiem` hoặc `ghichu`.
 Hoặc sửa giá trị mặc định trong `CONFIG` ở đầu thẻ `<script>` của `index.html`.
+
+## Ảnh sau khi thổi nến
+Ảnh nằm trong thư mục `img/` (đã cắt khung 4:5, nén ~100 KB, xoá thông tin vị trí/EXIF).
+Đổi ảnh hoặc chú thích ở mục `photos` trong `CONFIG`.
