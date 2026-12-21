@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cell.f::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0}
 .cell.glow::before{animation:glow .5s ease-out var(--dl,0s) both}
 @keyframes glow{40%{opacity:.85}100%{opacity:.15}}
-.cell.boom{transition:transform .32s ease-in var(--dl,0s),opacity .32s ease-in var(--dl,0s);transform:scale(0) rotate(30deg);opacity:0}
+#board.boom .cell{transition:transform .32s ease-in var(--bd,0s),opacity .32s ease-in var(--bd,0s);transform:scale(0) rotate(30deg);opacity:0}
 
 #ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
   border:6px solid #fff;opacity:0;pointer-events:none;transform:scale(0)}
@@ -103,8 +103,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes flash{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
 
 /* ---------- BIRTHDAY ---------- */
-#bday{display:block;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;
+#bday{display:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;
   background:radial-gradient(130% 90% at 50% 8%,#64308f 0%,#2c1554 50%,#120a2a 100%);transition:opacity .9s ease}
+#bday.show{display:block}
 #bday.on{opacity:1;visibility:visible}
 .sky{position:fixed;inset:0;pointer-events:none;z-index:0}
 .sky i{position:absolute;border-radius:50%;background:#fff;animation:tw 2.6s ease-in-out infinite}
@@ -277,6 +278,8 @@ const $ = s => document.querySelector(s);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rand = (a, b) => a + Math.random() * (b - a);
 const PAL = ['#ff5d73', '#ffb020', '#3ecf8e', '#4da3ff', '#a66bff', '#ff7ad9', '#2fd4d4'];
+const LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 2;
+const Q = LOW ? 0.6 : 1;
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 // Quay lại bằng nút Back => luôn chạy lại từ đầu
@@ -426,6 +429,7 @@ function loop(ts) {
   const dt = Math.min((ts - last) / 1000 || 0.016, 0.05); last = ts;
   cx.setTransform(1, 0, 0, 1, 0, 0);
   cx.clearRect(0, 0, cv.width, cv.height);
+  let hasSp = false;
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
     p.life -= dt;
@@ -433,17 +437,24 @@ function loop(ts) {
     const dr = Math.pow(p.drag, dt * 60);
     p.vx *= dr; p.vy = p.vy * dr + p.g * dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    if (p.t === 2) { hasSp = true; continue; }
     cx.globalAlpha = p.life < p.fade ? p.life / p.fade : 1;
     cx.fillStyle = p.k;
-    if (p.t === 2) {
-      cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      cx.beginPath(); cx.arc(p.x, p.y, p.w, 0, 6.2832); cx.fill();
-    } else {
+    {
       let sy = 1;
       if (p.t === 1) { p.ph += p.vph * dt; sy = Math.cos(p.ph); }
       const c = Math.cos(p.r), s = Math.sin(p.r);
       cx.setTransform(c * DPR, s * DPR, -s * sy * DPR, c * sy * DPR, p.x * DPR, p.y * DPR);
       cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    }
+  }
+  if (hasSp) {
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const p of parts) {
+      if (p.t !== 2) continue;
+      cx.globalAlpha = p.life < p.fade ? p.life / p.fade : 1;
+      cx.fillStyle = p.k;
+      cx.fillRect(p.x - p.w, p.y - p.w, p.w * 2, p.w * 2);
     }
   }
   cx.globalAlpha = 1;
@@ -452,6 +463,7 @@ function loop(ts) {
 }
 function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
 function confetti(x, y, n, ang, spread, spd) {
+  n = Math.round(n * Q);
   for (let i = 0; i < n; i++) {
     const a = ang + (Math.random() - 0.5) * spread, s = spd * rand(0.45, 1.15);
     add({ t: 1, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 650, drag: 0.962,
@@ -461,6 +473,7 @@ function confetti(x, y, n, ang, spread, spd) {
   kick();
 }
 function sparkles(x, y, n, spd) {
+  n = Math.round(n * Q);
   for (let i = 0; i < n; i++) {
     const a = rand(0, 6.28), s = rand(0.3, 1) * spd;
     add({ t: 2, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 300, drag: 0.94, w: rand(1.5, 3.2),
@@ -668,6 +681,7 @@ async function finale() {
     const el = els[r][c];
     el.classList.remove('pop');
     el.style.setProperty('--dl', (r + c) * 38 + 'ms');
+    el.style.setProperty('--bd', (Math.hypot(r - 3.5, c - 3.5) * 14).toFixed(0) + 'ms');
     el.classList.add('glow');
   }
   await wait(950);
@@ -686,21 +700,19 @@ function explode() {
     const x = m.x0 + c * m.sx + m.cell / 2, y = m.y0 + r * m.sy + m.cell / 2;
     const k = grid[r][c], dist = Math.hypot(x - bcx, y - bcy);
     const base = Math.atan2(y - bcy, x - bcx);
-    for (let j = 0; j < 4; j++) {
+    for (let j = 0; j < (LOW ? 3 : 4); j++) {
       const a = base + rand(-0.7, 0.7), s = rand(280, 620) + dist * 1.6;
       const sz = m.cell * rand(0.22, 0.46);
       add({ t: 0, x: x + rand(-6, 6), y: y + rand(-6, 6), vx: Math.cos(a) * s, vy: Math.sin(a) * s - rand(150, 380),
         g: 1500, drag: 0.985, w: sz, h: sz, r: rand(0, 6.28), vr: rand(-9, 9), k, life: rand(1.2, 1.8), fade: 0.4 });
     }
-    for (let j = 0; j < 2; j++) {
+    for (let j = 0; j < (LOW ? 1 : 2); j++) {
       const a = rand(0, 6.28), s = rand(150, 500);
       add({ t: 2, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 200, drag: 0.93, w: rand(1.5, 3),
         k: j ? '#fff' : '#ffe27a', r: 0, vr: 0, life: rand(0.4, 0.8), fade: 0.3 });
     }
-    const el = els[r][c];
-    el.style.setProperty('--dl', (dist * 0.35) + 'ms');
-    el.classList.add('boom');
   }
+  boardEl.classList.add('boom');
   kick();
 }
 
@@ -748,12 +760,18 @@ function buildBirthday() {
   $('#balloons').innerHTML = bh;
 }
 
+let built = false;
+function prebuild() { if (!built) { built = true; buildBirthday(); } }
+setTimeout(() => (window.requestIdleCallback || setTimeout)(prebuild), 1200);
 function toBirthday() {
-  buildBirthday();
+  prebuild();
   const g = $('#game');
   g.classList.add('out');
   setTimeout(() => { g.style.display = 'none'; hand.remove(); }, 650);
-  $('#bday').classList.add('on');
+  const bd = $('#bday');
+  bd.classList.add('show');
+  void bd.offsetWidth;
+  bd.classList.add('on');
   startMusic();
   setTimeout(() => {
     confetti(0, H, 80, -Math.PI / 3, 0.7, 1100);
