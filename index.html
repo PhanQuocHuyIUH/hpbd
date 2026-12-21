@@ -64,14 +64,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cell.f::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0}
 .cell.glow::before{animation:glow .5s ease-out var(--dl,0s) both}
 @keyframes glow{40%{opacity:.85}100%{opacity:.15}}
-#board.boom .cell{transition:transform .32s ease-in var(--bd,0s),opacity .32s ease-in var(--bd,0s);transform:scale(0) rotate(30deg);opacity:0}
+#board.boom .cell{visibility:hidden}
 
 #ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
   border:6px solid #fff;opacity:0;pointer-events:none;transform:scale(0)}
 #ring.go{animation:ring .7s ease-out forwards}
 @keyframes ring{0%{opacity:1;transform:scale(0)}100%{opacity:0;transform:scale(12)}}
 
-#msg{position:absolute;left:50%;top:50%;z-index:5;pointer-events:none;white-space:nowrap;
+#msg{position:absolute;left:50%;top:50%;z-index:5;pointer-events:none;white-space:nowrap;font-style:italic;
   font-weight:900;font-size:clamp(30px,10vw,52px);letter-spacing:1px;color:#fff;
   text-shadow:0 4px 0 #ff3d7f,0 8px 18px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(0);opacity:0}
 #msg.show{animation:msg 1.1s cubic-bezier(.2,1.4,.4,1) both}
@@ -106,6 +106,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #bday{display:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;
   background:radial-gradient(130% 90% at 50% 8%,#64308f 0%,#2c1554 50%,#120a2a 100%);transition:opacity .9s ease}
 #bday.show{display:block}
+#bday:not(.on) *{animation-play-state:paused!important}
 #bday.on{opacity:1;visibility:visible}
 .sky{position:fixed;inset:0;pointer-events:none;z-index:0}
 .sky i{position:absolute;border-radius:50%;background:#fff;animation:tw 2.6s ease-in-out infinite}
@@ -375,16 +376,38 @@ function sweep(f0, f1, t, dur, vol, type = 'sine') {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
 }
 const ok = () => ac && ac.state === 'running';
+// tiếng "cạch" của khối gỗ rơi vào ô: tiếng gõ ngắn + thân khối trầm + chút giòn
+function clack(t, vol, p) {
+  noise(t, 0.045, vol, 'bandpass', 2300 * p, 1300 * p, 1.6);
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(240 * p, t); o.frequency.exponentialRampToValueAtTime(95 * p, t + 0.09);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12);
+  const q = ac.createOscillator(), h = ac.createGain();
+  q.type = 'square'; q.frequency.value = 1700 * p;
+  h.gain.setValueAtTime(vol * 0.1, t); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+  q.connect(h); h.connect(master); q.start(t); q.stop(t + 0.03);
+}
+let placeN = 0;
 const sfx = {
-  pick()  { if (ok()) sweep(500, 760, ac.currentTime, 0.08, 0.12); },
-  place() { if (!ok()) return; const t = ac.currentTime; sweep(380, 1000, t, 0.12, 0.3); bell(84, t + 0.03, 0.2, 0.08, master); },
-  back()  { if (ok()) sweep(500, 260, ac.currentTime, 0.14, 0.12, 'triangle'); },
+  pick()  { if (ok()) noise(ac.currentTime, 0.03, 0.22, 'highpass', 3200, 2600); },
+  place() {
+    if (!ok()) return; const t = ac.currentTime, k = [0, 4, 7, 12][Math.min(placeN++, 3)];
+    clack(t, 0.6, 1); clack(t + 0.05, 0.32, 1.22);
+    bell(76 + k, t + 0.03, 0.16, 0.06, master);
+  },
+  back()  { if (ok()) clack(ac.currentTime, 0.25, 0.7); },
   rise()  { if (!ok()) return; const t = ac.currentTime; [72, 76, 79, 84, 88].forEach((m, i) => bell(m, t + i * 0.09, 0.25, 0.12, master)); },
   boom()  {
     if (!ok()) return; const t = ac.currentTime;
     noise(t, 1.2, 0.9, 'lowpass', 5000, 70);
     sweep(150, 32, t, 0.7, 0.75);
     [84, 88, 91, 96].forEach((m, i) => bell(m, t + 0.18 + i * 0.06, 0.3, 0.07, master));
+    // tiếng vỡ lách tách lấp lánh
+    noise(t + 0.03, 0.45, 0.32, 'highpass', 7000, 2500);
+    const pent = [88, 91, 93, 96, 98, 100];
+    for (let i = 0; i < 9; i++) bell(pent[(Math.random() * pent.length) | 0], t + 0.06 + Math.random() * 0.4, 0.06, 0.03, master);
   },
   whoosh() { if (ok()) noise(ac.currentTime, 0.6, 0.55, 'bandpass', 500, 2600, 1.1); },
   chime()  { if (!ok()) return; const t = ac.currentTime; [79, 84, 88, 91, 96].forEach((m, i) => bell(m, t + i * 0.07, 0.3, 0.09, master)); },
@@ -626,7 +649,12 @@ function endDrag(e, cancel) {
 }
 
 function place(d, [r0, c0]) {
-  busy = true;
+  // giữ chỗ ngay lập tức để khối kia vẫn kéo/chạm được trong lúc khối này đang bay vào
+  for (const [r, c] of d.p.cells) grid[r0 + r][c0 + c] = d.p.k;
+  used[d.i] = true;
+  slots[d.i].classList.add('used');
+  const n = used.filter(Boolean).length, done = n === PIECES.length;
+  if (done) { busy = true; hideHint(); }
   const m = d.m;
   d.fl.style.transition = 'transform .14s ease-out';
   d.fl.style.transform = `translate3d(${m.x0 + c0 * m.sx}px,${m.y0 + r0 * m.sy}px,0)`;
@@ -634,20 +662,16 @@ function place(d, [r0, c0]) {
     d.fl.remove();
     for (const [r, c] of d.p.cells) {
       const el = els[r0 + r][c0 + c];
-      grid[r0 + r][c0 + c] = d.p.k;
       el.className = 'cell f pop';
       el.style.setProperty('--k', d.p.k);
     }
-    used[d.i] = true;
-    slots[d.i].classList.add('used');
     sfx.place(); vib(18);
-    const n = used.filter(Boolean).length;
     document.querySelectorAll('.dots i')[n - 1].classList.add('on');
-    if (n === PIECES.length) finale();
-    else {
-      showMsg('Tuyệt lắm!');
+    if (done) finale();
+    else if (!used.every(Boolean)) {
+      showMsg('Excellent!');
       $('#sub').textContent = 'Còn 1 khối nữa thôi! 💪';
-      busy = false; scheduleHint(2600);
+      scheduleHint(2600);
     }
   }, 150);
 }
@@ -698,13 +722,12 @@ async function finale() {
   busy = true; hideHint();
   $('#sub').textContent = 'Lấp đầy rồi! 🎉';
   await wait(260);
-  showMsg('TUYỆT VỜI!');
+  showMsg('PERFECT!');
   sfx.rise();
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const el = els[r][c];
     el.classList.remove('pop');
     el.style.setProperty('--dl', (r + c) * 38 + 'ms');
-    el.style.setProperty('--bd', (Math.hypot(r - 3.5, c - 3.5) * 14).toFixed(0) + 'ms');
     el.classList.add('glow');
   }
   await wait(950);
@@ -799,8 +822,8 @@ function buildBirthday() {
 }
 
 let built = false;
-function prebuild() { if (!built) { built = true; buildBirthday(); } }
-setTimeout(() => (window.requestIdleCallback || setTimeout)(prebuild), 1200);
+function prebuild() { if (!built) { built = true; buildBirthday(); $('#bday').classList.add('show'); } }
+setTimeout(prebuild, 250);
 function toBirthday() {
   prebuild();
   const g = $('#game');
