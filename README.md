@@ -25,5 +25,6 @@ Phần "Mời bạn đến chung vui" chỉ hiện khi có `ngay`, `gio`, `diadi
 Hoặc sửa giá trị mặc định trong `CONFIG` ở đầu thẻ `<script>` của `index.html`.
 
 ## Ảnh sau khi thổi nến
-Ảnh nằm trong thư mục `img/` (đã cắt khung 4:5, nén ~100 KB, xoá thông tin vị trí/EXIF).
-Đổi ảnh hoặc chú thích ở mục `photos` trong `CONFIG`.
+Mặc định không có ảnh. Muốn thêm: bỏ ảnh dọc tỉ lệ 4:5 (khoảng 640x800, ~100 KB) vào thư mục `img/`
+rồi khai báo trong mục `photos` của `CONFIG`, ví dụ `{ src: 'img/anh1.jpg', cap: 'Chú thích' }`.
+Lưu ý: repo đang public, ai cũng xem được ảnh.
